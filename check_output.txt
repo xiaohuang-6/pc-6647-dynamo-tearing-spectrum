@@ -8,6 +8,11 @@ orig_512: total=512 failed=0 not_reached=0 max_div=1.426e-15 max_abs_berr=3.290e
 orig_512_sum_errs: Eu_k=2.751e-08 Eb_k=1.251e-08 Tb_k=1.254e-08
 orig_16_groups_by_keta_b: resolved=1 marginal=1 under_resolved=14
 fixed_16_runs: max_parseval_u=0.000e+00 max_parseval_b=0.000e+00 max_vec_id=8.593e-16 max_nl_err=1.326e-15 max_div_u=7.159e-16 max_div_b=1.594e-16 max_herm=1.144e-16
-r96_resolved_fold_aspect_Pm1_2_4_8=[3.7678, 4.5303, 5.1203, 5.3579]
-orig72_under_fold_aspect_c5_6_7=[3.3393, 2.8625, 2.4217]
-tamper_tests_passed=8/8 (T1_bad_solve_sha256,T2_orig_budget_identity,T3_orig_Eu_k_sum,T4_orig_div_max,T5_fixed_parseval_b,T6_fixed_vec_id,T7_fixed_nl_energy,T8_summary_cross_check)
+r96_presat_single_real_fold_aspect_Pm1_2_4_8=[3.7678, 4.5303, 5.1203, 5.3579]
+r96_presat_Eb_pct_t8_to_t12_Pm1_2_4_8=[-10.57, 21.59, 21.54, 16.07]
+r72_matched_k091_092_fold_aspect=[3.3425, 3.7857, 4.1375, 4.4177]
+orig72_fixed_nu_c5_6_7_fold_aspect=[3.3393, 2.8625, 2.4217]
+r96_vs_r72_common_t10_12_asp_diff_pct=[13.75, 24.07, 21.98, 20.78]
+r96_step_pm4_8_t10_12=0.1732 r72_pm4_copy_scatter_all=0.1788
+r96_ohm_gt3_pct_Pm1_2_4_8=[8.18, 8.77, 8.6, 10.41] monotonic=False
+tamper_tests_passed=10/10 (T1_bad_solve_sha256,T2_orig_budget_identity,T3_orig_Eu_k_sum,T4_orig_div_max,T5_fixed_parseval_b,T6_fixed_vec_id,T7_fixed_nl_energy,T8_summary_cross_check,T9_r96_eb_change,T10_common_t10_12_ratio)

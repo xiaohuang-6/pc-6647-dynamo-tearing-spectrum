@@ -1,4 +1,4 @@
-# PC-6647: Magnetic Energy Spectrum Below the Tearing Scale of a Saturated Fluctuation Dynamo — Audit, RK3 Fix, and Resolved Folded-Sheet Benchmark
+# PC-6647: Magnetic Energy Spectrum Below the Tearing Scale of a Saturated Fluctuation Dynamo — Audit, RK3 Fix, and Pre-Saturation n=96 Folded-Sheet Estimates
 
 **Submission type:** Partial / negative-control result (strictly scoped) for `PC-6647` (*Magnetic energy spectrum below the tearing scale of a saturated fluctuation dynamo*).
 
@@ -22,13 +22,15 @@ This package does **not** solve the posed asymptotic tearing-mediated dynamo spe
    - By `k_max/k_ηb`: **`1` resolved** (`c4_n96`: `1.292`), **`1` marginal** (`c0_n96`: `1.187`), **`14` under-resolved** (`0.336–0.967`), with `11.2%–42.4%` of Ohmic dissipation in truncated corner modes `k > k_max` at `Pm = 2–8`. In `c7_n96`, `k^2 E_b(k)` peaks at `k = 31 = k_max`, and the spurious rise in `ε_u/ε_b` (`1.114` at `Pm = 4` -> `1.561` at `Pm = 8, n = 96` / `2.272` at `n = 72`) is resistive-cutoff choking (`dOhm/dt` jumps `+26.49%` from `n = 72 -> 96`).
    - After removing the `round(|k|)` lattice sawtooth (`N_shell/(4πk^2) = 0.8665–1.4324`), every window in `c4–c7, n = 96` exhibits overwhelming negative log-log curvature (`SSE_q/SSE_l = 0.003–0.049`) with zero power-law plateau.
 
-3. **DNS-resolved `n = 96` folded-sheet benchmark (`r96_pm1–pm8`, `k_max/k_ηb = 1.209–1.256`):**
+3. **Pre-saturation, single-realization `n = 96` folded-sheet estimates (`r96_pm1–pm8`, mean `k_max/k_ηb = 1.209–1.256`; not grid-converged):**
+   - **Pre-saturation caveat:** In `resolved_n96.json.gz` (`t ∈ [8, 12]`), magnetic energy `E_b` is **not** statistically steady: between `t = 8` and `t = 12`, `E_b` rises **`+21.59%` (`Pm = 2`)**, **`+21.54%` (`Pm = 4`)**, and **`+16.07%` (`Pm = 8`)**, and drops **`−10.57%` (`Pm = 1`)**; moreover, `r96_pm2_r0` is marginally below `1.20` at `t = 8` (`k_max/k_ηb = 1.172`, `tail_k2b = 0.0739`; mean `1.209`). Per-sample values at every sampled time (`t = 2..12`) are tabulated in `proof.md` Sec. 5 and `summary.json`.
    - At matched `k_ηb = 24.7–25.6`, all four `Pm = 1, 2, 4, 8` spectra collapse onto a single strongly curved diffusive roll-off (`k = [10,20]` slope `−2.46` to `−2.57`, `SSE_q/SSE_l = 0.014–0.020`).
-   - Resolved fold geometry follows Schekochihin et al. (2004) monotonically (`k_{B×J}/k_∥ = 3.77 -> 4.53 -> 5.12 -> 5.36`, `k_J/k_∥ = 6.61 -> 7.77 -> 8.66 -> 9.15`, `kurt_J = 3.49 -> 3.89`, `>3 J_rms` Ohmic fraction `8.18% -> 10.41%`). Under-resolved `PC-6647` `orig72_c5–c7` **inverts** the trend (`k_{B×J}/k_∥ = 3.34 -> 2.86 -> 2.42`, `kurt_J = 2.65 -> 2.10`, `>3 J_rms = 3.55% -> 0.97%`).
+   - **Single-realization, non-grid-converged geometry:** Over `t = 8–12`, `k_{B×J}/k_∥` gives `3.77 -> 4.53 -> 5.12 -> 5.36`, `k_J/k_∥` gives `6.61 -> 7.77 -> 8.66 -> 9.15`, `kurt_J` gives `3.49 -> 3.60 -> 3.62 -> 3.89`, and the `>3 J_rms` Ohmic fraction is **non-monotonic** in `Pm` (`8.18%, 8.77%, 8.60%, 10.41%`). Averaged over common times `t = 10` and `12`, `k_{B×J}/k_∥` is **`+13.8%` to `+24.1%` higher** at `n = 96` than in matched `n = 72` runs (`r72_pm1_r0`, `r72_pm2_r0`, `r72_pm4_r0`, `r72_pm8_32`), and the `Pm = 4 -> 8` step (`+0.173` at `t = 10, 12`; `+0.238` at `t = 8, 10, 12`) lies within the `n = 72` `Pm = 4` copy scatter (`r72_pm4_r1 − r72_pm4_r0 = +0.179` mean over `t = 10, 12, 14`, `+0.299` at `t = 12`, `+0.300` at `t = 14`).
+   - **Narrowed inversion statement:** The matched `n = 72` runs (`k_max/k_ηb = 0.906–0.923`, already `< 1`) **still show a rising** fold-aspect ratio (`3.34 -> 3.79 -> 4.14 -> 4.42`). The inverted trend (`k_{B×J}/k_∥ = 3.34 -> 2.86 -> 2.42`, `kurt_J = 2.65 -> 2.10`, `>3 J_rms = 3.55% -> 0.97%`) is observed **only** in the fixed-`ν = 0.008` `orig72_c5–c7` series, which simultaneously differs in viscosity, `Rm_f`, and severity of under-resolution (`k_max/k_ηb = 0.690 -> 0.331`).
 
 ## Repository Layout
 
-- `verify.py` / `verify.sh`: pure Python 3 stdlib verifier (`PYTHONDONTWRITEBYTECODE=1 python3 -B`), checking manifests, selftests, parity, `dt`-scaling, all 512 original runs, all 16 fixed runs, `summary.json`, and `8/8` fail-closed tamper tests.
+- `verify.py` / `verify.sh`: pure Python 3 stdlib verifier (`PYTHONDONTWRITEBYTECODE=1 python3 -B`), checking manifests, selftests, parity, `dt`-scaling, all 512 original runs, all 16 fixed runs, pre-saturation/convergence Revision-1 checks, `summary.json`, and `10/10` fail-closed tamper tests.
 - `check_output.txt`: deterministic output of `./verify.sh` (byte-identical across two consecutive runs).
 - `summary.json`: machine-readable tables for all original, parity, `dt`, resolved, and shell-artifact results.
 - `proof.md`: full derivation, forensic audit, physics results, and verified literature review.

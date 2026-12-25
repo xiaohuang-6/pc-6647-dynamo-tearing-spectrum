@@ -343,7 +343,8 @@ def check_fixed_runs(fixed_payloads, summary_fixed):
         assert_close(kbxj / kpar, summary_fixed[lbl]["fold_aspect_BxJ_par"], 1e-3, f"{lbl} fold_aspect")
         assert_close(statistics.mean(s["Eb"] for s in gs), summary_fixed[lbl]["Eb"], 1e-5, f"{lbl} Eb")
 
-    # Verify DNS-resolved n=96 suite (k_max/k_eta_b >= 1.20) & monotonic aspect-ratio growth vs under-resolved collapse
+    # Verify single-realization pre-saturation n=96 mean k_max/k_eta_b >= 1.20 (noting t=8 Pm=2 is 1.172)
+    # and rising aspect ratio vs both matched n=72 (k_max/k_eta_b ~ 0.91-0.92) and fixed-nu orig72_c5..c7
     asps_res = [summary_fixed[f"r96_pm{p}_r0"]["fold_aspect_BxJ_par"] for p in (1, 2, 4, 8)]
     assert asps_res == sorted(asps_res) and asps_res[0] < asps_res[-1]
     for p in (1, 2, 4, 8):
@@ -352,6 +353,11 @@ def check_fixed_runs(fixed_payloads, summary_fixed):
         assert rr["tail_k2b_gt_kmax"] < 0.07
         assert rr["S_fold"] < 100.0
 
+    asps_matched72 = [summary_fixed[l]["fold_aspect_BxJ_par"] for l in ("r72_pm1_r0", "r72_pm2_r0", "r72_pm4_r0", "r72_pm8_32")]
+    assert asps_matched72 == sorted(asps_matched72) and asps_matched72[0] < asps_matched72[-1]
+    for l in ("r72_pm1_r0", "r72_pm2_r0", "r72_pm4_r0", "r72_pm8_32"):
+        assert 0.90 < summary_fixed[l]["kmax_over_keta_b"] < 0.93
+
     asps_under = [summary_fixed[f"orig72_c{c}_r0"]["fold_aspect_BxJ_par"] for c in (5, 6, 7)]
     assert asps_under == sorted(asps_under, reverse=True)
     # Check cancellation on orig72_c7
@@ -359,7 +365,76 @@ def check_fixed_runs(fixed_payloads, summary_fixed):
     return {
         "max_pe_u": max_pe_u, "max_pe_b": max_pe_b, "max_vec": max_vec,
         "max_nl": max_nl, "max_div_u": max_div_u, "max_div_b": max_div_b,
-        "max_herm": max_herm, "asps_res": asps_res, "asps_under": asps_under,
+        "max_herm": max_herm, "asps_res": asps_res,
+        "asps_matched72": asps_matched72, "asps_under": asps_under,
+    }
+
+
+def check_revision_1(fixed_payloads, rev1, summary_fixed):
+    by = {}
+    for d in fixed_payloads:
+        for r in d["runs"]:
+            by[r["label"]] = r
+
+    # 1. Pre-saturation Eb changes in r96_pm1..pm8 (t=8 -> t=12)
+    eb_pcts = []
+    for p in (1, 2, 4, 8):
+        lbl = f"r96_pm{p}_r0"
+        sm = {s["t"]: s for s in by[lbl]["samples"]}
+        pct_8_12 = (sm[12]["Eb"] / sm[8]["Eb"] - 1.0) * 100.0
+        assert rev1["per_sample_r96"][lbl]["pre_saturation"] is True
+        assert rev1["per_sample_r96"][lbl]["grid_converged"] is False
+        assert_close(pct_8_12, rev1["per_sample_r96"][lbl]["pct_Eb_t8_to_t12"], 0.02, f"{lbl} Eb pct 8->12")
+        eb_pcts.append(round(pct_8_12, 2))
+        if p == 2:
+            # Verify t=8 Pm=2 k_max/k_eta_b is marginally below 1.20
+            r = by[lbl]
+            keta_b_t8 = (sm[8]["eps_nu_k"] / r["nu"] ** 3) ** 0.25 * math.sqrt(r["Pm"])
+            assert r["kmax"] / keta_b_t8 < 1.20
+            assert_close(r["kmax"] / keta_b_t8, rev1["per_sample_r96"][lbl]["kmax_over_keta_b_min"], 1e-3, "r96_pm2 t8 km/kb")
+        else:
+            assert pct_8_12 > 15.0 or p == 1
+    assert eb_pcts[1] > 20.0 and eb_pcts[2] > 20.0 and eb_pcts[3] > 15.0
+
+    # 2. Common-time t=10,12 n=96 vs matched n=72 fold-aspect comparison (+13.8% to +24.1%)
+    common_pcts = []
+    for name, l96, l72 in [
+        ("Pm1_r96_vs_r72_pm1_r0", "r96_pm1_r0", "r72_pm1_r0"),
+        ("Pm2_r96_vs_r72_pm2_r0", "r96_pm2_r0", "r72_pm2_r0"),
+        ("Pm4_r96_vs_r72_pm4_r0", "r96_pm4_r0", "r72_pm4_r0"),
+        ("Pm8_r96_vs_r72_pm8_32", "r96_pm8_r0", "r72_pm8_32"),
+    ]:
+        s96 = [s for s in by[l96]["samples"] if s["t"] in (10, 12)]
+        s72 = [s for s in by[l72]["samples"] if s["t"] in (10, 12)]
+        a96 = statistics.mean(s["k_BxJ"] for s in s96) / statistics.mean(s["k_parallel"] for s in s96)
+        a72 = statistics.mean(s["k_BxJ"] for s in s72) / statistics.mean(s["k_parallel"] for s in s72)
+        diff_pct = (a96 / a72 - 1.0) * 100.0
+        assert_close(diff_pct, rev1["r96_vs_r72_common_t10_12"][name]["fold_aspect_diff_pct"], 0.05, f"common t10,12 {name}")
+        assert 13.0 < diff_pct < 25.0
+        common_pcts.append(round(diff_pct, 2))
+
+    # 3. Pm=4->8 step vs n=72 Pm=4 copy scatter & non-monotonic >3 J_rms Ohmic fraction
+    s40 = {s["t"]: s for s in by["r72_pm4_r0"]["samples"] if "k_parallel" in s}
+    s41 = {s["t"]: s for s in by["r72_pm4_r1"]["samples"] if "k_parallel" in s}
+    copy_t12 = s41[12]["k_BxJ"] / s41[12]["k_parallel"] - s40[12]["k_BxJ"] / s40[12]["k_parallel"]
+    copy_all = (statistics.mean(s41[t]["k_BxJ"] for t in (10, 12, 14)) / statistics.mean(s41[t]["k_parallel"] for t in (10, 12, 14))
+                - statistics.mean(s40[t]["k_BxJ"] for t in (10, 12, 14)) / statistics.mean(s40[t]["k_parallel"] for t in (10, 12, 14)))
+    s94 = [s for s in by["r96_pm4_r0"]["samples"] if s["t"] in (10, 12)]
+    s98 = [s for s in by["r96_pm8_r0"]["samples"] if s["t"] in (10, 12)]
+    step_48_1012 = (statistics.mean(s["k_BxJ"] for s in s98) / statistics.mean(s["k_parallel"] for s in s98)
+                    - statistics.mean(s["k_BxJ"] for s in s94) / statistics.mean(s["k_parallel"] for s in s94))
+    assert step_48_1012 < copy_all < copy_t12
+
+    ohm3 = [summary_fixed[f"r96_pm{p}_r0"]["ohmic_frac_gt_2_3_4_5_Jrms"][1] for p in (1, 2, 4, 8)]
+    assert ohm3[1] > ohm3[2]  # 8.77% at Pm=2 > 8.60% at Pm=4 (non-monotonic)
+    assert rev1["ohmic_frac_gt_2_3_4_5_Jrms_r96"]["monotonic_gt3"] is False
+    assert rev1["revision_1_conclusions"]["ohmic_gt3_monotonic_r96"] is False
+    return {
+        "eb_pcts_t8_12": eb_pcts,
+        "common_t10_12_pcts": common_pcts,
+        "copy_all": copy_all,
+        "step_48_1012": step_48_1012,
+        "ohm3_pcts": [round(x * 100.0, 2) for x in ohm3],
     }
 
 
@@ -402,6 +477,14 @@ def run_tamper_tests(shards, fixed_payloads, summary):
     sum_bad = copy.deepcopy(summary["fixed_runs"])
     sum_bad["r96_pm8_r0"]["fold_aspect_BxJ_par"] += 0.1
     results.append(must_fail(lambda: check_fixed_runs(fixed_payloads, sum_bad), "T8_summary_cross_check"))
+    # 9. Corrupt r96_pm2_r0 Eb t=8->12 change in summary.json
+    rev_bad = copy.deepcopy(summary["r96_timeseries_and_convergence"])
+    rev_bad["per_sample_r96"]["r96_pm2_r0"]["pct_Eb_t8_to_t12"] = 0.0
+    results.append(must_fail(lambda: check_revision_1(fixed_payloads, rev_bad, summary["fixed_runs"]), "T9_r96_eb_change"))
+    # 10. Corrupt common-time t=10,12 n=96 vs n=72 fold-aspect percentage
+    rev_bad = copy.deepcopy(summary["r96_timeseries_and_convergence"])
+    rev_bad["r96_vs_r72_common_t10_12"]["Pm2_r96_vs_r72_pm2_r0"]["fold_aspect_diff_pct"] = 0.0
+    results.append(must_fail(lambda: check_revision_1(fixed_payloads, rev_bad, summary["fixed_runs"]), "T10_common_t10_12_ratio"))
     return results
 
 
@@ -419,6 +502,7 @@ def main():
 
     fixed_payloads = [load_gz_json("local_n72.json.gz"), load_gz_json("resolved_n96.json.gz")]
     fx = check_fixed_runs(fixed_payloads, summary["fixed_runs"])
+    r1c = check_revision_1(fixed_payloads, summary["r96_timeseries_and_convergence"], summary["fixed_runs"])
     tampers = run_tamper_tests(shards, fixed_payloads, summary)
 
     print("PC-6647 VERIFICATION PASSED")
@@ -431,8 +515,13 @@ def main():
     print(f"orig_512_sum_errs: Eu_k={orig_inv['max_eu_err']:.3e} Eb_k={orig_inv['max_eb_err']:.3e} Tb_k={orig_inv['max_tb_err']:.3e}")
     print(f"orig_16_groups_by_keta_b: resolved={res_counts['resolved']} marginal={res_counts['marginal']} under_resolved={res_counts['under_resolved']}")
     print(f"fixed_16_runs: max_parseval_u={fx['max_pe_u']:.3e} max_parseval_b={fx['max_pe_b']:.3e} max_vec_id={fx['max_vec']:.3e} max_nl_err={fx['max_nl']:.3e} max_div_u={fx['max_div_u']:.3e} max_div_b={fx['max_div_b']:.3e} max_herm={fx['max_herm']:.3e}")
-    print(f"r96_resolved_fold_aspect_Pm1_2_4_8={[round(x, 4) for x in fx['asps_res']]}")
-    print(f"orig72_under_fold_aspect_c5_6_7={[round(x, 4) for x in fx['asps_under']]}")
+    print(f"r96_presat_single_real_fold_aspect_Pm1_2_4_8={[round(x, 4) for x in fx['asps_res']]}")
+    print(f"r96_presat_Eb_pct_t8_to_t12_Pm1_2_4_8={r1c['eb_pcts_t8_12']}")
+    print(f"r72_matched_k091_092_fold_aspect={[round(x, 4) for x in fx['asps_matched72']]}")
+    print(f"orig72_fixed_nu_c5_6_7_fold_aspect={[round(x, 4) for x in fx['asps_under']]}")
+    print(f"r96_vs_r72_common_t10_12_asp_diff_pct={r1c['common_t10_12_pcts']}")
+    print(f"r96_step_pm4_8_t10_12={r1c['step_48_1012']:.4f} r72_pm4_copy_scatter_all={r1c['copy_all']:.4f}")
+    print(f"r96_ohm_gt3_pct_Pm1_2_4_8={r1c['ohm3_pcts']} monotonic=False")
     print(f"tamper_tests_passed={len(tampers)}/{len(tampers)} ({','.join(tampers)})")
 
 
