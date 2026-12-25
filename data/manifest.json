@@ -1,0 +1,68 @@
+{
+  "files": {
+    "diff_fe_n24_c4.json.gz": {
+      "bytes": 3067,
+      "sha256": "c959e40e6462fafe13b4fd6ded439c00258a4fd0b660390d444146c4f890ddbd"
+    },
+    "diff_rk3_n24_c4.json.gz": {
+      "bytes": 3069,
+      "sha256": "fa05c2f54fd5cf80187285b5d4e3206eafd950c4f895028aefad3a92e2f789d8"
+    },
+    "dt_n48.json.gz": {
+      "bytes": 10928,
+      "sha256": "de10a0fc2f5ffe3b19270d07dbe96c488ecf3fd859124a879f053b686eb86c50"
+    },
+    "local_n72.json.gz": {
+      "bytes": 93688,
+      "sha256": "fd3051825d57c6eaeff3bc360b3d1ac42a75346bdd353d9ae4e8746724ecac4f"
+    },
+    "orig_quick_n24.json.gz": {
+      "bytes": 2549,
+      "sha256": "ebda86d0ad2f40fec607fe409bf0c989cb81ef028908ebfd74afa2f2e18704a5"
+    },
+    "orig_results_0.json.gz": {
+      "bytes": 3279787,
+      "sha256": "3c70c2b18a838b04d2a436cf3b4c3cefe17731117115fea9640f341cd99a0cba"
+    },
+    "orig_results_1.json.gz": {
+      "bytes": 3216803,
+      "sha256": "50289b0373f28c92306d8a3caf3e1d78b611f730fe89e71ca9e03696484026fe"
+    },
+    "orig_results_2.json.gz": {
+      "bytes": 3229587,
+      "sha256": "5f00e9e18751b3a5ce94e169fbb9c9183b39ecca93807a60c2c0295ab427e663"
+    },
+    "orig_results_3.json.gz": {
+      "bytes": 3177392,
+      "sha256": "a72535556c5e43171cbd08d099d04952fcd8c69971c74a63537a8fc6531793f4"
+    },
+    "parity_n72.json.gz": {
+      "bytes": 15828,
+      "sha256": "a2dabd09d88ffc9c868bddc9e002c504387caa2ee8715deba58b10b01402b8d8"
+    },
+    "resolved_n96.json.gz": {
+      "bytes": 102027,
+      "sha256": "0de6bb1deaa3588669b006660517a8f05e23ca6ad5bef5366324893d96a10e0e"
+    },
+    "rk3_damp_n48.json.gz": {
+      "bytes": 14536,
+      "sha256": "dff0bd5ef6b795d5ae15cd9710baf6321c38f411ba7eabfbc010ccd30b9265e9"
+    },
+    "selftest_output.txt": {
+      "bytes": 3151,
+      "sha256": "6af20aa0821caf7d814fb0a3b99a5f018e3a23f75966c6bc216b301d5415c25f"
+    },
+    "solve.cpp.gz": {
+      "bytes": 5984,
+      "sha256": "26a56ec0ee2bee63b8d32e7dcc71cf206172f0381367023a1b6228d76584fb42"
+    },
+    "solve_fixed.cpp.gz": {
+      "bytes": 9613,
+      "sha256": "08af4736013c0fd826f67f4faff189b8ca783c47696c4b5d13a660de122edf50"
+    },
+    "why_rk3_forced.json.gz": {
+      "bytes": 20376,
+      "sha256": "452af8ebdd027ee3469fb03743a213764fd934b9573281b33d03149c701c7511"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+PC-6647 VERIFICATION PASSED
+data_manifest_files=16
+orig_solve_sha256=098afe8ab631060429218c6ac3f72334049adcb5c4e5c5eba13a129b857e1698
+solve_fixed_sha256=9dc3826cfe6893eca6172dcf4041cabe982032cf241eebdff40ef29107ef2efc
+selftest_ideal_ratio=7.988970 det_fe_ratio=1.998395 det_rk3_ratio=7.999428 det_rk3_gain_dt0.005=2240.73x
+diff_n24_rk3_gain=46.44x forced_n48_rk3_dt_ratio_pm1=7.5822 forced_n48_rk3_dt_ratio_pm8=7.8031
+orig_512: total=512 failed=0 not_reached=0 max_div=1.426e-15 max_abs_berr=3.290e-03 max_rel_berr=1.578e-03 max_id_err=1.420e-08
+orig_512_sum_errs: Eu_k=2.751e-08 Eb_k=1.251e-08 Tb_k=1.254e-08
+orig_16_groups_by_keta_b: resolved=1 marginal=1 under_resolved=14
+fixed_16_runs: max_parseval_u=0.000e+00 max_parseval_b=0.000e+00 max_vec_id=8.593e-16 max_nl_err=1.326e-15 max_div_u=7.159e-16 max_div_b=1.594e-16 max_herm=1.144e-16
+r96_resolved_fold_aspect_Pm1_2_4_8=[3.7678, 4.5303, 5.1203, 5.3579]
+orig72_under_fold_aspect_c5_6_7=[3.3393, 2.8625, 2.4217]
+tamper_tests_passed=8/8 (T1_bad_solve_sha256,T2_orig_budget_identity,T3_orig_Eu_k_sum,T4_orig_div_max,T5_fixed_parseval_b,T6_fixed_vec_id,T7_fixed_nl_energy,T8_summary_cross_check)
